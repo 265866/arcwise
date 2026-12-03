@@ -1,5 +1,5 @@
 # Copier writes this file. `uvx copier update` reads it to update the project from trellis.
-_commit: v0.20.2
+_commit: v0.22.0
 _src_path: https://github.com/265866/trellis.git
 architectures:
 - x86_64
@@ -25,5 +25,11 @@ release:
             app_id: C882D75D-CDF1-4F35-91C7-8D8A7A01A810
             file: arcwise-{version}-x64-setup.exe
     name: Arcwise
+topics:
+- desktop-app
+- gpui
+- rust
+- valorant
+- windows
 visibility: public
 web_ui: false
