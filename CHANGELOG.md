@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0](https://github.com/265866/arcwise/compare/v0.11.3...v0.12.0) - 2026-12-05
+
+### Added
+
+- *(ui)* zoom and pan the enlarged picture ([#36](https://github.com/265866/arcwise/pull/36))
+
 ## [0.11.3](https://github.com/265866/arcwise/compare/v0.11.2...v0.11.3) - 2026-11-23
 
 ### Fixed
