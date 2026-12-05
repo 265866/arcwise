@@ -36,6 +36,10 @@ The uninstaller asks whether to delete your settings too.
 - **The throw, step by step.** The panel plays the clip and has four views: the full clip, the map
   around the stand spot, the crosshair at the throw, and where it lands. A note over the clip says
   when the throw is more than a plain click, such as a jump throw.
+- **Zoom into a picture.** Click the aim or landing picture to show it over the whole window.
+  Scroll the wheel, or pinch on a touchpad, to zoom in and out around the pointer. Click the
+  picture to zoom in there or back out, and drag, or swipe with two fingers on a touchpad, to move
+  around it. Click beside the picture, or press <kbd>Esc</kbd>, to close it.
 - **Hardware video.** Clips decode on the GPU through Windows Media Foundation and play at full
   frame rate even while another window has focus, at about an eighth of one CPU core (as
   measured for Arcwise 0.10.0, which decodes the same way).

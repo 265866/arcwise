@@ -13,6 +13,7 @@ use gpui::{
 };
 
 use super::browser_view::BrowserView;
+use super::lightbox::Lightbox;
 use super::{board, follow};
 use crate::drawn::{Dash, Line};
 use crate::images::{Image, Look};
@@ -248,7 +249,7 @@ impl BrowserView {
                         }
                     }))
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        this.lightbox = Some(path.clone());
+                        this.lightbox = Some(Lightbox::new(path.clone()));
                         cx.notify();
                     }))
             })
