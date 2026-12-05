@@ -11,9 +11,8 @@ use arcwise_core::{
 use arcwise_remote::remote;
 use arcwise_remote::sources::Status;
 use gpui::{
-    App, AppContext, Bounds, Context, Entity, EventEmitter, FocusHandle, Focusable, ImageSource,
-    InteractiveElement, IntoElement, MouseButton, ObjectFit, ParentElement, Pixels, Render,
-    StyleRefinement, Styled, Subscription, Task, Window,
+    App, AppContext, Bounds, Context, Entity, EventEmitter, FocusHandle, Focusable, IntoElement,
+    Pixels, Render, StyleRefinement, Subscription, Task, Window,
 };
 
 use super::events::{
@@ -23,6 +22,7 @@ use super::events::{
 use super::follow::{Follow, Slot};
 use super::keyboard::{Conflict, EndedBy, Recording};
 use super::libraries::Libraries;
+use super::lightbox::Lightbox;
 use super::panel;
 use super::part::Part;
 use super::slide::Slide;
@@ -35,7 +35,7 @@ use crate::player::Player;
 use crate::settings::{LibrarySource, Settings};
 use crate::theme::Mode;
 use crate::updater::Updater;
-use crate::{placement, shortcuts, theme, titlebar, ui};
+use crate::{placement, shortcuts, theme, titlebar};
 
 /// The main screen over one library: the header, the map, the lineup panel, and the choosers,
 /// settings window and lightbox drawn over them.
@@ -68,7 +68,7 @@ pub(crate) struct BrowserView {
     pub(super) peek_view: Option<View>,
     pub(super) player: Entity<Player>,
     /// A picture shown over the whole window.
-    pub(super) lightbox: Option<PathBuf>,
+    pub(super) lightbox: Option<Lightbox>,
     /// Whether the settings window is open.
     pub(super) settings_open: bool,
     /// The settings window's tab, kept while it is closed to open on again.
@@ -554,46 +554,6 @@ impl BrowserView {
         });
         parts.clone()
     }
-
-    /// The picture in the lightbox, fitted to the window; any click closes it. An aim picture
-    /// shows at the viewer's size until the full size is ready. It sits below the header, which
-    /// stays usable as the window's title bar.
-    fn lightbox(&self, cx: &mut Context<'_, Self>) -> Option<impl IntoElement> {
-        use gpui::StyledImage as _;
-
-        let path = self.lightbox.as_ref()?;
-        let image = self.image(path, cx).ready().or_else(|| {
-            let look = Look::Fit(self.rows);
-            self.images.update(cx, |images, _| images.peek(path, look))
-        });
-        Some(
-            gpui::div()
-                .id("lightbox")
-                .absolute()
-                .inset_0()
-                .top(ui::BAR_HEIGHT)
-                .flex()
-                .items_center()
-                .justify_center()
-                .px(gpui::relative(0.05))
-                .py(gpui::relative(0.05))
-                .bg(theme::alpha(gpui::black(), 0.87))
-                .occlude()
-                .cursor_pointer()
-                .on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(|this, _, _, cx| {
-                        this.lightbox = None;
-                        cx.notify();
-                    }),
-                )
-                .children(image.map(|image| {
-                    gpui::img(ImageSource::Render(image))
-                        .size_full()
-                        .object_fit(ObjectFit::Contain)
-                })),
-        )
-    }
 }
 
 impl Focusable for BrowserView {
@@ -605,6 +565,7 @@ impl Focusable for BrowserView {
 impl Render for BrowserView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
         use gpui::prelude::FluentBuilder as _;
+        use gpui::{InteractiveElement as _, ParentElement as _, Styled as _};
 
         let now = Instant::now();
         self.images.update(cx, |images, _| images.begin());
@@ -697,7 +658,7 @@ impl Render for BrowserView {
             })
             .children(self.chooser(window, cx))
             .children(self.settings_window(window, cx))
-            .children(self.lightbox(cx));
+            .children(self.lightbox(window, cx));
         self.waiting = self.images.read(cx).waiting();
         element
     }

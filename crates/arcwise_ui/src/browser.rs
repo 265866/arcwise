@@ -10,6 +10,7 @@ mod header;
 mod keyboard;
 mod keys;
 mod libraries;
+mod lightbox;
 mod panel;
 mod part;
 mod settings_window;
